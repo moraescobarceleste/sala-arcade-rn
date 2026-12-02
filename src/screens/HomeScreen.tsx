@@ -37,7 +37,7 @@ export function HomeScreen() {
   const [query, setQuery] = useState('');
   const tokenBalance = useArcadeStore((state) => state.tokenBalance);
   const { sortOrder, compactMode } = usePreferences();
-  const { data, isPending, isError, isRefetching, refetch } = useMachines();
+  const { data, isPending, isError, isRefetching, refetch, fromCache } = useMachines();
 
   const machines = data ?? NO_MACHINES;
   const visibleMachines = useMemo(
@@ -136,6 +136,11 @@ export function HomeScreen() {
             clearButtonMode="while-editing"
           />
         </View>
+        {fromCache && (
+          <View style={styles.banner}>
+            <Text style={styles.bannerText}>Mostrando datos sin red</Text>
+          </View>
+        )}
         {renderBody()}
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -182,6 +187,17 @@ const styles = StyleSheet.create({
     fontSize: TYPOGRAPHY.body,
     fontWeight: '700',
     color: COLORS.ink,
+  },
+  banner: {
+    backgroundColor: COLORS.tokenDark,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+  },
+  bannerText: {
+    fontSize: TYPOGRAPHY.caption,
+    fontWeight: '700',
+    color: COLORS.bone,
+    textAlign: 'center',
   },
   search: {
     backgroundColor: COLORS.surface,

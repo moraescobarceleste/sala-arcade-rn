@@ -2,6 +2,7 @@ import axios, { AxiosError } from 'axios';
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import type { Machine, NewMachinePayload } from '@/types';
 import { MACHINES } from '@/data/mockData';
+import { usePreferencesStore } from '@/store/usePreferencesStore';
 
 const NETWORK_DELAY_MS = 600;
 
@@ -21,6 +22,9 @@ const respond = <T>(
 
 const mockAdapter: AxiosAdapter = async (config) => {
   await wait(NETWORK_DELAY_MS);
+  if (usePreferencesStore.getState().simulateOffline) {
+    throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config);
+  }
   const url = config.url ?? '';
   if (url === '/machines' && config.method === 'post') {
     const payload = JSON.parse(config.data as string) as NewMachinePayload;

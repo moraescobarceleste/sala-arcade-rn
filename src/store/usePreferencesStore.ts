@@ -7,8 +7,10 @@ export type SortOrder = 'name' | 'zone' | 'tokens';
 interface PreferencesState {
   sortOrder: SortOrder;
   compactMode: boolean;
+  simulateOffline: boolean;
   setSortOrder: (order: SortOrder) => void;
   setCompactMode: (value: boolean) => void;
+  setSimulateOffline: (value: boolean) => void;
 }
 
 export const usePreferencesStore = create<PreferencesState>()(
@@ -16,8 +18,10 @@ export const usePreferencesStore = create<PreferencesState>()(
     (set) => ({
       sortOrder: 'name',
       compactMode: false,
+      simulateOffline: false,
       setSortOrder: (sortOrder) => set({ sortOrder }),
       setCompactMode: (compactMode) => set({ compactMode }),
+      setSimulateOffline: (simulateOffline) => set({ simulateOffline }),
     }),
     {
       name: 'arcade-preferences',

@@ -1,7 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { SORT_LABEL } from '@/data/labels';
+import { machineKeys } from '@/hooks/useMachines';
 import { usePreferences } from '@/hooks/usePreferences';
+import { usePreferencesStore } from '@/store/usePreferencesStore';
 import type { SortOrder } from '@/store/usePreferencesStore';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '@/theme';
 
@@ -9,6 +12,14 @@ const SORT_OPTIONS: SortOrder[] = ['name', 'zone', 'tokens'];
 
 export function SettingsScreen() {
   const { sortOrder, setSortOrder, compactMode, setCompactMode } = usePreferences();
+  const queryClient = useQueryClient();
+  const simulateOffline = usePreferencesStore((state) => state.simulateOffline);
+  const setSimulateOffline = usePreferencesStore((state) => state.setSimulateOffline);
+
+  const handleOfflineChange = (value: boolean): void => {
+    setSimulateOffline(value);
+    void queryClient.invalidateQueries({ queryKey: machineKeys.all });
+  };
 
   return (
     <View style={styles.screen}>
@@ -42,6 +53,19 @@ export function SettingsScreen() {
           onValueChange={setCompactMode}
           trackColor={{ false: COLORS.surfaceRaised, true: COLORS.tokenDark }}
           thumbColor={compactMode ? COLORS.token : COLORS.muted}
+        />
+      </View>
+
+      <View style={styles.row}>
+        <View style={styles.rowText}>
+          <Text style={styles.label}>Simular sin conexión</Text>
+          <Text style={styles.hint}>Prueba la caché: la lista sale del almacenamiento local</Text>
+        </View>
+        <Switch
+          value={simulateOffline}
+          onValueChange={handleOfflineChange}
+          trackColor={{ false: COLORS.surfaceRaised, true: COLORS.tokenDark }}
+          thumbColor={simulateOffline ? COLORS.token : COLORS.muted}
         />
       </View>
     </View>
