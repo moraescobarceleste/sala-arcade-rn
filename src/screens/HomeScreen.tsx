@@ -114,6 +114,9 @@ export function HomeScreen() {
             {machines.length} máquinas, {availableCount} disponibles
           </Text>
           <Text style={styles.balance}>Tu saldo: {formatTokens(tokenBalance)}</Text>
+          <Pressable onPress={() => navigation.navigate('HomeCreate')} style={styles.newButton}>
+            <Text style={styles.newButtonLabel}>+ Nueva máquina</Text>
+          </Pressable>
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -159,6 +162,19 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.screen,
     marginBottom: SPACING.sm,
+  },
+  newButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.token,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADIUS.md,
+    marginBottom: SPACING.sm,
+  },
+  newButtonLabel: {
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '700',
+    color: COLORS.ink,
   },
   search: {
     backgroundColor: COLORS.surface,

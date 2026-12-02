@@ -4,6 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
+import { CreateMachineScreen } from '@/screens/CreateMachineScreen';
 import { DetailScreen } from '@/screens/DetailScreen';
 import { FavoritesScreen } from '@/screens/FavoritesScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
@@ -36,6 +37,11 @@ function HomeStackNavigator() {
         name="HomeDetail"
         component={DetailScreen}
         options={({ route }) => ({ title: route.params.name })}
+      />
+      <HomeStack.Screen
+        name="HomeCreate"
+        component={CreateMachineScreen}
+        options={{ title: 'Nueva máquina' }}
       />
     </HomeStack.Navigator>
   );
