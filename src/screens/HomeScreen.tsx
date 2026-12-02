@@ -17,12 +17,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ItemCard } from '@/components/ItemCard';
 import { useMachines } from '@/hooks/useMachines';
+import { usePreferences } from '@/hooks/usePreferences';
 import type { HomeStackParamList } from '@/navigation/types';
 import { useArcadeStore } from '@/store/useArcadeStore';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '@/theme';
 import type { Machine } from '@/types';
 import { formatTokens } from '@/utils/format';
 import { filterMachines } from '@/utils/search';
+import { sortMachines } from '@/utils/sort';
 
 const NO_MACHINES: Machine[] = [];
 
@@ -34,10 +36,14 @@ export function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList, 'HomeList'>>();
   const [query, setQuery] = useState('');
   const tokenBalance = useArcadeStore((state) => state.tokenBalance);
+  const { sortOrder, compactMode } = usePreferences();
   const { data, isPending, isError, isRefetching, refetch } = useMachines();
 
   const machines = data ?? NO_MACHINES;
-  const visibleMachines = useMemo(() => filterMachines(machines, query), [machines, query]);
+  const visibleMachines = useMemo(
+    () => sortMachines(filterMachines(machines, query), sortOrder),
+    [machines, query, sortOrder],
+  );
   const availableCount = useMemo(
     () => machines.filter((machine) => machine.status === 'available').length,
     [machines],
@@ -51,10 +57,11 @@ export function HomeScreen() {
     ({ item }) => (
       <ItemCard
         machine={item}
+        compact={compactMode}
         onPress={() => navigation.navigate('HomeDetail', { id: item.id, name: item.name })}
       />
     ),
-    [navigation],
+    [navigation, compactMode],
   );
 
   const renderEmpty = useCallback(

@@ -12,9 +12,10 @@ import { StatusBadge } from './StatusBadge';
 interface ItemCardProps {
   machine: Machine;
   onPress?: () => void;
+  compact?: boolean;
 }
 
-export function ItemCard({ machine, onPress }: ItemCardProps) {
+export function ItemCard({ machine, onPress, compact = false }: ItemCardProps) {
   const canPlay = machine.status === 'available';
   const isFavorite = useArcadeStore((state) => state.favoriteIds.includes(machine.id));
   const toggleFavorite = useArcadeStore((state) => state.toggleFavorite);
@@ -34,7 +35,7 @@ export function ItemCard({ machine, onPress }: ItemCardProps) {
 
   return (
     <Pressable onPress={onPress} style={styles.card}>
-      <Image source={machine.image} style={styles.image} />
+      <Image source={machine.image} style={[styles.image, compact && styles.imageCompact]} />
       <View style={styles.info}>
         <View style={styles.titleRow}>
           <Text style={styles.name}>{machine.name}</Text>
@@ -49,7 +50,7 @@ export function ItemCard({ machine, onPress }: ItemCardProps) {
         <Text style={styles.meta}>
           {GENRE_LABEL[machine.genre]}, {machine.zone}
         </Text>
-        <Text style={styles.meta}>Última revisión {machine.lastMaintenanceAt}</Text>
+        {!compact && <Text style={styles.meta}>Última revisión {machine.lastMaintenanceAt}</Text>}
         <StatusBadge status={machine.status} />
         <View style={styles.footer}>
           <Text style={styles.cost}>{formatTokens(machine.tokensPerPlay)}</Text>
@@ -81,6 +82,10 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: RADIUS.md,
+  },
+  imageCompact: {
+    width: 56,
+    height: 56,
   },
   info: {
     flex: 1,
