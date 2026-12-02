@@ -1,3 +1,4 @@
+import type { SortOrder } from '@/store/usePreferencesStore';
 import type { MachineGenre } from '@/types';
 
 export const GENRE_LABEL: Record<MachineGenre, string> = {
@@ -10,4 +11,10 @@ export const GENRE_LABEL: Record<MachineGenre, string> = {
   fighting: 'Peleas',
   puzzle: 'Puzzle',
   rhythm: 'Ritmo',
+};
+
+export const SORT_LABEL: Record<SortOrder, string> = {
+  name: 'Nombre',
+  zone: 'Zona',
+  tokens: 'Fichas',
 };

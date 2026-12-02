@@ -9,4 +9,5 @@ export type HomeStackParamList = {
 export type RootTabParamList = {
   Home: NavigatorScreenParams<HomeStackParamList>;
   Favorites: undefined;
+  Settings: undefined;
 };

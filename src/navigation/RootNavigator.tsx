@@ -8,6 +8,7 @@ import { CreateMachineScreen } from '@/screens/CreateMachineScreen';
 import { DetailScreen } from '@/screens/DetailScreen';
 import { FavoritesScreen } from '@/screens/FavoritesScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
+import { SettingsScreen } from '@/screens/SettingsScreen';
 import { COLORS } from '@/theme';
 
 import type { HomeStackParamList, RootTabParamList } from './types';
@@ -16,6 +17,12 @@ const Tab = createBottomTabNavigator<RootTabParamList>();
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 
 const ACTIVE_COLOR = '#61DAFB';
+
+const TAB_ICON: Record<keyof RootTabParamList, keyof typeof Ionicons.glyphMap> = {
+  Home: 'game-controller',
+  Favorites: 'heart',
+  Settings: 'settings',
+};
 
 const navTheme: Theme = {
   ...DarkTheme,
@@ -55,11 +62,7 @@ export function RootNavigator() {
           tabBarActiveTintColor: ACTIVE_COLOR,
           tabBarInactiveTintColor: COLORS.muted,
           tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name={route.name === 'Home' ? 'game-controller' : 'heart'}
-              size={size}
-              color={color}
-            />
+            <Ionicons name={TAB_ICON[route.name]} size={size} color={color} />
           ),
         })}
       >
@@ -69,6 +72,7 @@ export function RootNavigator() {
           options={{ headerShown: false, title: 'Máquinas' }}
         />
         <Tab.Screen name="Favorites" component={FavoritesScreen} options={{ title: 'Favoritas' }} />
+        <Tab.Screen name="Settings" component={SettingsScreen} options={{ title: 'Ajustes' }} />
       </Tab.Navigator>
     </NavigationContainer>
   );
