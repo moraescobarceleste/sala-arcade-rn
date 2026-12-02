@@ -3,6 +3,7 @@ import { create } from 'zustand';
 
 import { fetchMe, loginRequest } from '@/api/auth';
 import type { AuthUser, LoginCredentials } from '@/api/auth';
+import { setSessionExpiredHandler } from '@/api/authInterceptors';
 import { clearTokens, getTokens, saveTokens } from '@/storage/tokenStorage';
 
 interface AuthState {
@@ -34,7 +35,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       const tokens = await getTokens();
       if (tokens) {
-        const user = await fetchMe(tokens.accessToken);
+        const user = await fetchMe();
         set({ user, isAuthenticated: true });
       }
     } catch (error) {
@@ -47,3 +48,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 }));
+
+// Si el refresh falla, el interceptor ya borró los tokens: aquí solo se cierra la sesión.
+setSessionExpiredHandler(() => {
+  useAuthStore.setState({ user: null, isAuthenticated: false });
+});

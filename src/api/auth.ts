@@ -4,6 +4,9 @@ import type { Tokens } from '@/storage/tokenStorage';
 
 import { authApi } from './authClient';
 
+// Vida del access token en minutos. Para probar el refresh, bájalo a 1 temporalmente.
+export const ACCESS_TOKEN_MINUTES = 60;
+
 export interface AuthUser {
   id: number;
   username: string;
@@ -25,7 +28,7 @@ export async function loginRequest(
 ): Promise<{ user: AuthUser; tokens: Tokens }> {
   const { data } = await authApi.post<LoginResponse>('/auth/login', {
     ...credentials,
-    expiresInMins: 60,
+    expiresInMins: ACCESS_TOKEN_MINUTES,
   });
   const { accessToken, refreshToken, id, username, email, firstName, lastName, image } = data;
   return {
@@ -34,10 +37,17 @@ export async function loginRequest(
   };
 }
 
-export async function fetchMe(accessToken: string): Promise<AuthUser> {
-  const { data } = await authApi.get<AuthUser>('/auth/me', {
-    headers: { Authorization: `Bearer ${accessToken}` },
+export async function refreshRequest(refreshToken: string): Promise<Tokens> {
+  const { data } = await authApi.post<Tokens>('/auth/refresh', {
+    refreshToken,
+    expiresInMins: ACCESS_TOKEN_MINUTES,
   });
+  return { accessToken: data.accessToken, refreshToken: data.refreshToken };
+}
+
+// El interceptor de authApi agrega el token y lo renueva si expiró.
+export async function fetchMe(): Promise<AuthUser> {
+  const { data } = await authApi.get<AuthUser>('/auth/me');
   const { id, username, email, firstName, lastName, image } = data;
   return { id, username, email, firstName, lastName, image };
 }
